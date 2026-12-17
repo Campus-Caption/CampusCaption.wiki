@@ -76,7 +76,7 @@ flowchart TB
    finals in `history`, and calls `broadcast()`.
 8. **Viewers.** Each viewer has a `Subscriber` queue (newest preview only, everything else in order). `ws_listen()`
    sends each batch as JSON; in the browser `CaptionFeed.Renderer.apply()` updates the lines. The desktop overlay
-   receives the same events through `DesktopOverlayManager` (stdin) or `poll_session()` (HTTP).
+   receives the same events through `DesktopOverlayManager` (stdin) or `follow_current()` (HTTP, when the server runs on another machine).
 
 ## Front-end structure
 
@@ -108,7 +108,8 @@ All paths start with `/api`. **Lecturer** = needs the `X-Lecturer-Secret` header
 | DELETE | `/captions/session/{id}` | lecturer | end the session for everyone and delete its text |
 | POST | `/captions/session/{id}/desktop-overlay` | lecturer, same computer | open the caption window |
 | DELETE | `/captions/desktop-overlay` | lecturer, same computer | close it |
-| GET | `/captions/session/{id}/desktop-overlay.pyw` | lecturer | the caption window as a standalone script |
+| GET | `/captions/current` | same computer | the session the remote caption window shows (newest with a microphone on, else newest) |
+| GET | `/captions/overlay.py` | same computer | the caption window's code, run on the lecturer's laptop without saving it |
 
 Pages: `GET /` (console), `GET /watch` (phones), `GET /j/{code}` (QR target → `/watch?session=…`).
 

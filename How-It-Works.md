@@ -139,7 +139,7 @@ never slows down the server.
 | Who controls the captions | optional lecturer password (`LECTURER_SECRET`), checked on every control request and on the audio socket; compared in constant time |
 | Students | need no password, no account and no name; the server stores nothing about them |
 | Audio | only in memory while it is processed, never written to disk or logs; an automated test proves it ([[Testing]]) |
-| Desktop overlay | can only be opened from the computer the server runs on |
+| Desktop overlay | can only be opened from the computer the server runs on, or through its SSH tunnel |
 | Browser hardening | security headers on every response (no framing, no sniffing, no referrer) |
 
 ## Deployment

@@ -113,7 +113,7 @@ Two details that matter:
   server starts even if, for example, the optional Voxtral packages are not installed. The console then lists that
   model as "not installed".
 - **`desktop_overlay.py` uses only Python's standard library** at the top of the file. That is what allows the server
-  to hand the same file to a lecturer's laptop as a standalone script.
+  to send the same file to a lecturer's laptop, which runs it straight from the server without saving it.
 
 ## The main classes
 

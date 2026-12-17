@@ -32,9 +32,18 @@ nothing extra has to be installed.
 flowchart TB
     Q{"Where does the<br/>CampusCaption server run?"}
     Q -->|"on the lecturer's laptop"| A["Click 'Desktop overlay':<br/>the window opens directly"]
-    Q -->|"on the GPU server"| B["Click 'Desktop overlay':<br/>a small file is downloaded.<br/>Double-click it to open the window"]
+    Q -->|"on the GPU server"| B["Click 'Desktop overlay':<br/>one command is copied.<br/>Paste it into a terminal<br/>to open the window"]
 ```
 
-The GPU server cannot open a window on the lecturer's laptop. So in that case the console gives the lecturer a small
-Python file that already contains the address and the session. When it is opened, it asks the server for new captions a
-few times per second and shows them, through the same secure connection the browser uses.
+The GPU server cannot open a window on the lecturer's laptop. So in that case the button copies one command:
+
+```
+python -c "import urllib.request as u; exec(u.urlopen('http://localhost:8080/api/captions/overlay.py').read())"
+```
+
+The lecturer pastes it into a terminal on the laptop (Python must be installed). It fetches the caption window's code
+from the server and runs it straight away, so **no file is downloaded or saved**. The window then asks the server a few
+times per second for new captions, through the same secure SSH tunnel the browser uses.
+
+The window always shows **whichever session is running**. When the lecturer ends a session and starts a new one, it
+switches by itself, so it only has to be started once per lecture day.
