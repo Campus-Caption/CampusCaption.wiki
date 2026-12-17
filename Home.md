@@ -16,11 +16,13 @@ recorded, and nothing is sent to an outside company.
 
 ## Pages
 
+- [[Project overview|Project-Overview]]: the problem, goals, requirements, design decisions, limitations.
+- [[Codebase structure|Codebase-Structure]]: how the code is laid out: layers, folder tree, main classes.
 - [[How it works|How-It-Works]]: the architecture: components, data flow, speech pipeline, security, deployment.
 - [[Desktop overlay|Desktop-Overlay]]: how we put captions on top of the slides.
 - [[Model research|Model-Research]]: which speech model we chose, and how we tested accuracy and speed.
 - [[Testing]]: how we check that it works and that no audio is stored.
-- [[For developers|For-Developers]]: where things are in the code.
+- [[Developer guide|For-Developers]]: setup, every file, how the code fits together, API, deployment, troubleshooting.
 
 ## Try it
 
