@@ -1,11 +1,10 @@
 **CampusCaption**
 
 - [[Home]]
-- [[Architecture]]
-- [[Codebase Map|Codebase-Map]]
-- [[Speech Pipeline|Speech-Pipeline]]
-- [[Desktop Overlay|Desktop-Overlay]]
-- [[Model Research|Model-Research]]
+- [[How it works|How-It-Works]]
+- [[Desktop overlay|Desktop-Overlay]]
+- [[Model research|Model-Research]]
 - [[Testing]]
+- [[For developers|For-Developers]]
 
 [Repository](https://github.com/Campus-Caption/CampusCaption) · [Releases](https://github.com/Campus-Caption/CampusCaption/releases)
