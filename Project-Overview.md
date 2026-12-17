@@ -22,9 +22,9 @@ room, while keeping the **audio private** and running on **hardware the universi
 | R4 | Captions on the projector, on top of any slides | transparent desktop overlay ([[Desktop overlay\|Desktop-Overlay]]) |
 | R5 | No audio leaves the university's hardware and no audio is stored | local speech models only; audio only in memory; automated test ([[Testing]]) |
 | R6 | Students stay anonymous | no login, no names, nothing stored about viewers |
-| R7 | Only the lecturer controls the captions | optional lecturer password |
+| R7 | Only the lecturer controls the captions | Lecturer has console to control in web browser |
 | R8 | German and English lectures, technical vocabulary | multilingual models; tested on a German machine-learning lecture |
-| R9 | Works on a normal laptop, better on a GPU server | Parakeet on CPU, Whisper turbo on GPU |
+| R9 | Works on a normal laptop, better on a GPU server | Parakeet on CPU, Whisper turbo on GPU both running on virtual machine |
 | R10 | Questions from the audience can be captioned too | second microphone with speaker labels |
 
 ## Key design decisions
