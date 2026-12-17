@@ -16,7 +16,7 @@ recorded, and nothing is sent to an outside company.
 
 ## Pages
 
-- [[How it works|How-It-Works]]: the big picture in one diagram.
+- [[How it works|How-It-Works]]: the architecture: components, data flow, speech pipeline, security, deployment.
 - [[Desktop overlay|Desktop-Overlay]]: how we put captions on top of the slides.
 - [[Model research|Model-Research]]: which speech model we chose, and how we tested accuracy and speed.
 - [[Testing]]: how we check that it works and that no audio is stored.
