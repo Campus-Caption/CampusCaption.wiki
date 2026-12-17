@@ -128,7 +128,7 @@ never slows down the server.
 |---|---|
 | Room code | 6 characters without look-alikes (no 0/O, 1/I/L), shown as `K7P-42Q` |
 | Microphones | up to 2 per session, each with its own recognizer and speaker label |
-| Sessions | up to 4 with live audio at the same time |
+| Sessions | up to 10 lecturers captioning at the same time by default (`STT_MAX_SESSIONS`, `0` = no limit); viewers per session: 500 |
 | What is kept | only the caption text, in memory (up to 3000 sentences) |
 | End of session | text is deleted on the server and removed from every phone; idle sessions are cleaned up after 12 h |
 

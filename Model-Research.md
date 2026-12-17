@@ -17,6 +17,24 @@ This is how CampusCaption is set up today: Parakeet is the default, and the GPU 
 
 ![How long until the captions appear](https://raw.githubusercontent.com/wiki/Campus-Caption/CampusCaption/images/latency.png)
 
+## Many lecturers at the same time
+
+All lecturers share one GPU. To find out how many can caption at once, we streamed 1 to 10 lectures **at the same
+time** through one shared Whisper turbo model on the GPU server, every lecturer talking without breaks:
+
+| Lecturers speaking at the same time | Final text after the last word (median) | Slowest 10 % | Worst |
+|---|---|---|---|
+| 1 | 0.84 s | 0.95 s | 0.95 s |
+| 2 | 0.85 s | 0.94 s | 0.95 s |
+| 4 | 0.88 s | 1.01 s | 1.07 s |
+| 6 | 1.22 s | 1.46 s | 1.68 s |
+| 10 | 1.73 s | 2.60 s | 2.92 s |
+
+Up to about 4 lecturers nobody notices the others; with 10 the captions arrive about a second later but are still
+live. Real lecturers pause, so the real load is lower than in this test. CampusCaption therefore allows 10 lecturers
+at the same time by default (`STT_MAX_SESSIONS`, `0` = no limit). Serving many more lectures at once needs more GPU
+servers. Students watching do not count against this limit (up to 500 per lecture).
+
 ## How we tested
 
 **1. Recordings.** Team members read a German machine-learning lecture text aloud and recorded it, in six

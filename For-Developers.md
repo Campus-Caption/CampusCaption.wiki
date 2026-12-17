@@ -150,8 +150,9 @@ microphone · `1009` frame too large.
 | `STT_MODEL_DIR` | `./data/models` | where models are downloaded |
 | `STT_DEVICE` | `auto` | `auto` / `cuda` / `cpu` for Whisper and Voxtral |
 | `STT_PRELOAD` | `true` | load the default model at start-up |
+| `STT_MAX_SESSIONS` | `10` | lecturers who can caption at the same time (they share the GPU); `0` = no limit |
 
-Fixed in the code: 4 sessions with live audio (`MAX_SESSIONS`), 2 microphones (`MAX_MICS`), idle sessions removed
+Fixed in the code: 2 microphones per session (`MAX_MICS`), idle sessions removed
 after 12 h (`manager.py`); up to 8 CPU threads for inference (`models.py`).
 
 ## Common changes
