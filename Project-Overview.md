@@ -16,7 +16,7 @@ room, while keeping the **audio private** and running on **hardware the universi
 
 | # | Requirement | How CampusCaption meets it |
 |---|---|---|
-| R1 | Captions appear while the lecturer speaks, with little delay | preview of the sentence while it is spoken; finished sentence about 0.8 s after the last word ([[Model research\|Model-Research]]) |
+| R1 | Captions appear while the lecturer speaks | preview of the sentence while it is spoken; finished sentence about 0.8 s after the last word ([[Model research\|Model-Research]]) |
 | R2 | Readable text that does not jump around | words are only fixed after two consistent recognitions; fixed words never change ([[How it works\|How-It-Works]]) |
 | R3 | Students follow on their own phones without installing anything | web page opened by QR code or room code; no app, no account |
 | R4 | Captions on the projector, on top of any slides | transparent desktop overlay ([[Desktop overlay\|Desktop-Overlay]]) |
