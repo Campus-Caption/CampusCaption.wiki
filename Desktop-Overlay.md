@@ -32,18 +32,17 @@ nothing extra has to be installed.
 flowchart TB
     Q{"Where does the<br/>CampusCaption server run?"}
     Q -->|"on the lecturer's laptop"| A["Click 'Desktop overlay':<br/>the window opens directly"]
-    Q -->|"on the GPU server"| B["Click 'Desktop overlay':<br/>one command is copied.<br/>Paste it into a terminal<br/>to open the window"]
+    Q -->|"on the GPU server"| B["Click 'Desktop overlay':<br/>the window opens on the laptop<br/>(after a one-time setup)"]
 ```
 
-The GPU server cannot open a window on the lecturer's laptop. So in that case the button copies one command:
-
-```
-python -c "import urllib.request as u; exec(u.urlopen('http://localhost:8080/api/captions/overlay.py').read())"
-```
-
-The lecturer pastes it into a terminal on the laptop (Python must be installed). It fetches the caption window's code
-from the server and runs it straight away, so **no file is downloaded or saved**. The window then asks the server a few
-times per second for new captions, through the same secure SSH tunnel the browser uses.
+The GPU server cannot open a window on the lecturer's laptop. So the laptop is set up once with
+`setup-overlay-link.ps1` (in the repository). It teaches Windows a `campuscaption://` link. When the lecturer clicks
+*Desktop overlay*, the console opens that link, and Windows starts the laptop's Python. Python loads the caption
+window's code from the server through the SSH tunnel and runs it straight away, so **no file is downloaded or saved**.
+The first time, the browser asks whether it may open Python; ticking *Always allow* makes it one click from then on.
 
 The window always shows **whichever session is running**. When the lecturer ends a session and starts a new one, it
-switches by itself, so it only has to be started once per lecture day.
+switches by itself. A second click does not open a second window.
+
+For safety, the link only ever loads code from the laptop itself (`localhost`, i.e. the SSH tunnel), and only runs it
+if it really is the CampusCaption caption window, so no website can use the link to run anything else.
