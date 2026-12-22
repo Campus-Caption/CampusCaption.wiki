@@ -32,7 +32,7 @@ room, while keeping the **audio private** and running on **hardware the universi
 | Decision | Why | Trade-off |
 |---|---|---|
 | **Only local speech models**, no cloud service | lecture audio is personal data; it must not leave university hardware | needs a capable machine; cloud models can be more accurate |
-| **No audio stored, ever** | protects lecturers and students; no recordings can leak | a lecture cannot be re-transcribed later; and no transcript file is offered |
+| **No audio stored, ever** | protects lecturers and students; no recordings can leak | nothing can be replayed or downloaded after the lecture |
 | **No student accounts** | anonymous, zero friction, nothing to protect | no per-student features (e.g. personal notes) |
 | **Browser for capture and display** | works on every laptop and phone, nothing to install | browsers cannot draw transparent windows, hence the native overlay |
 | **Native tkinter overlay** | the only way to get transparent captions over any application without installing software | Windows-specific transparency |
