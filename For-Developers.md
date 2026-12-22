@@ -11,7 +11,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env             # optional settings (macOS/Linux: cp)
 python main.py                     # downloads the default model once, then serves http://127.0.0.1:8080/
-pytest                             # 56 tests, ~20 s, no model download
+pytest                             # 57 tests, ~20 s, no model download
 ```
 
 Python 3.10 or newer. On Windows `run.bat` does all of this in one double-click. Voxtral needs three extra packages
