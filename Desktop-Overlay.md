@@ -1,5 +1,9 @@
 # Desktop overlay: captions on top of the slides
 
+## What it looks like
+
+![Live captions floating over a lecture slide](https://raw.githubusercontent.com/Campus-Caption/CampusCaption/main/docs/images/overlay.png)
+
 ## The problem: the black box
 
 Captions are most useful on the projector, right on top of the lecturer's slides, like subtitles on a film. The slides
