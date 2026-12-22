@@ -2,7 +2,7 @@
 
 ## What it looks like
 
-![Live captions floating over a lecture slide](https://raw.githubusercontent.com/Campus-Caption/CampusCaption/main/docs/images/overlay.png)
+![Live captions floating over a lecture slide](https://raw.githubusercontent.com/Campus-Caption/CampusCaption/main/docs/images/overlay.png?v=c624e58)
 
 ## The problem: the black box
 
