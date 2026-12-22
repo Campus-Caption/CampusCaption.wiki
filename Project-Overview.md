@@ -50,7 +50,7 @@ room, while keeping the **audio private** and running on **hardware the universi
 - A desktop caption overlay over any application, also usable when the server runs on another machine.
 - A speech pipeline with voice detection, sentence segmentation, stable live previews and clean-up.
 - Support for four local model families (Parakeet, Nemotron, Whisper, Voxtral) with automatic download.
-- A test suite (57 tests) including a privacy test, a model comparison test and a benchmark with real talks.
+- A test suite (62 tests) including a privacy test, a model comparison test and a benchmark with real talks.
 - A deployment on the university GPU server.
 - A model study on real lecture recordings ([[Model research\|Model-Research]]).
 

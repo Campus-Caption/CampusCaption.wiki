@@ -47,8 +47,7 @@ window's code from the server through the SSH tunnel and runs it straight away, 
 The first time, the browser asks whether it may open Python; ticking *Always allow* makes it one click from then on.
 
 On a shared server every lecturer gets **their own captions**: the link carries the id of the session it was opened
-from. When that session ends, the window closes. Laptops that were set up before this change need the setup script once
-more.
+from. When that session ends, the window closes.
 
 For safety, the link only ever loads code from the laptop itself (`localhost`, i.e. the SSH tunnel), and only runs it
 if it really is the CampusCaption caption window, so no website can use the link to run anything else.

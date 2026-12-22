@@ -11,7 +11,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env             # optional settings (macOS/Linux: cp)
 python main.py                     # downloads the default model once, then serves http://127.0.0.1:8080/
-pytest                             # 57 tests, ~20 s, no model download
+pytest                             # 62 tests, ~20 s, no model download
 ```
 
 Python 3.10 or newer. On Windows `run.bat` does all of this in one double-click. Voxtral needs three extra packages
@@ -112,6 +112,7 @@ needs the `X-Session-Key` header with the `key` that creating the session return
 | DELETE | `/captions/session/{id}` | owner | end the session for everyone and delete its text |
 | POST | `/captions/session/{id}/desktop-overlay` | owner, same computer | open the caption window |
 | DELETE | `/captions/desktop-overlay` | lecturer, same computer | close it |
+| POST | `/captions/session/{id}/remote-overlay` | owner, same computer | the next caption window without a session id shows this lecture |
 | GET | `/captions/current` | same computer | the session the remote caption window shows (newest with a microphone on, else newest) |
 | GET | `/captions/overlay.py` | same computer | the caption window's code, run on the lecturer's laptop without saving it |
 
