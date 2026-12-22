@@ -1,4 +1,4 @@
-![CampusCaption](https://raw.githubusercontent.com/Campus-Caption/CampusCaption/main/docs/images/banner.png?v=4096ba0)
+![CampusCaption](https://raw.githubusercontent.com/Campus-Caption/CampusCaption/main/docs/images/banner.png?v=4)
 
 # CampusCaption
 
