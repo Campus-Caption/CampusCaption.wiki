@@ -10,9 +10,9 @@ It helps students who cannot hear well, who sit far from the front, or who follo
 Everything runs on university hardware. The speech recognition happens on our own server, the audio is never
 recorded, and nothing is sent to an outside company.
 
-![Live captions floating over a lecture slide](https://raw.githubusercontent.com/Campus-Caption/CampusCaption/main/docs/images/overlay.png?v=c624e58)
+![Live captions floating over slides, a program window and a web browser](https://raw.githubusercontent.com/Campus-Caption/CampusCaption/main/docs/images/overlay.png?v=1aae588)
 
-*On the projector: the captions float over the lecturer's slides.*
+*On the projector: the captions float over slides, any program or a web page.*
 
 | Lecturer's screen | Student's phone | Joining with a QR code |
 |---|---|---|
