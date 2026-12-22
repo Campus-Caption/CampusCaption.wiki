@@ -11,7 +11,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env             # optional settings (macOS/Linux: cp)
 python main.py                     # downloads the default model once, then serves http://127.0.0.1:8080/
-pytest                             # 31 tests, ~15 s, no model download
+pytest                             # 56 tests, ~20 s, no model download
 ```
 
 Python 3.10 or newer. On Windows `run.bat` does all of this in one double-click. Voxtral needs three extra packages
@@ -56,8 +56,8 @@ flowchart TB
 ```
 
 1. **Browser.** `start()` asks for every microphone first (`openMic()`), which loads `pcm-worklet.js` into an
-   AudioWorklet. Then `openIngest()` opens `/api/captions/ws/ingest/{id}?mic=1`, sends the password if one is set,
-   waits for `ready`, sends `start`, and from then on sends each 100 ms audio block as a binary frame.
+   AudioWorklet. Then `openIngest()` opens `/api/captions/ws/ingest/{id}?mic=1`, sends the session key (and the password if one is set),
+   waits for `ready`, sends `start`, and from then on sends each 40 ms audio block as a binary frame.
 2. **API.** `ws_ingest()` checks the password, finds the session and the microphone slot, calls
    `CaptionSession.begin()` for `start`, and hands every binary frame to `CaptionSession.feed()`.
 3. **Starting the recognizer.** `begin()` → `_start_new()` → `_build()` asks `LocalModels.ensure()` for the model
@@ -66,10 +66,11 @@ flowchart TB
 4. **Detecting speech.** `ChunkedRecognizer.feed()` cuts the audio into 512-sample frames, gets a speech probability
    from `SileroVad.prob()` and passes it to `Segmenter.push()`, which returns `Started`, `Cut` or `Dropped`.
 5. **Previews.** While speech continues, `_maybe_partial()` decides whether a new preview is due and `_run_partial()`
-   transcribes the sentence so far (through `LocalModels.transcribe()` on the inference thread).
+   transcribes the sentence so far (through `LocalModels.transcribe()`, which puts it in the queue of `scheduler.py`).
    `LocalAgreement.update()` splits the text into committed and tentative words; the result is emitted as a
    `partial` event.
-6. **Finals.** A `Cut` puts the sentence audio in a queue. `_final_loop()` transcribes it (several waiting sentences
+6. **Finals.** When the speaker pauses, `_watch_pause()` already decodes the sentence (the *draft*) and ends it early if
+   it sounds complete. A `Cut` puts the sentence in a queue. `_final_loop()` uses the draft or transcribes the audio (several waiting sentences
    together if the machine fell behind), runs `clean()` and emits a `final` event.
 7. **Session.** `CaptionSession._on_event()` maps the per-microphone sentence number to a session-wide id, skips
    sentences that were cleared, drops a sentence the other microphone already captioned (`_is_crosstalk()`), stores
@@ -92,20 +93,24 @@ flowchart TB
 
 ## API reference
 
-All paths start with `/api`. **Lecturer** = needs the `X-Lecturer-Secret` header when `LECTURER_SECRET` is set.
+All paths start with `/api`. **Lecturer** = needs the `X-Lecturer-Secret` header when `LECTURER_SECRET` is set. **Owner** = also
+needs the `X-Session-Key` header with the `key` that creating the session returned.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/health` | public | liveness check |
 | GET | `/captions/engines` | public | models (installed, loading state, size), defaults, whether a password is needed, join address, `lan_ready`, overlay status |
-| POST | `/captions/session` | lecturer | create a session; returns `session_id`, `code`, `join_url`, `settings` |
+| POST | `/captions/session` | lecturer | create a session; returns `session_id`, `key`, `code`, `join_url`, `settings` |
 | GET | `/captions/join/{code}` | public | room code → session id (accepts lower case, dashes, spaces) |
-| GET | `/captions/session/{id}` | public | snapshot: status, settings, last 20 sentences, live lines |
+| GET | `/captions/session/{id}` | public | status, settings, last 20 sentences, live lines |
 | GET | `/captions/session/{id}/qr.svg` | public | QR code of the join link |
-| PATCH | `/captions/session/{id}/settings` | lecturer | change model, language or speaker labels while running |
-| POST | `/captions/session/{id}/clear` | lecturer | clear the screen everywhere |
-| DELETE | `/captions/session/{id}` | lecturer | end the session for everyone and delete its text |
-| POST | `/captions/session/{id}/desktop-overlay` | lecturer, same computer | open the caption window |
+| PATCH | `/captions/session/{id}/settings` | owner | change model, language, speaker labels or terms while running |
+| POST | `/captions/session/{id}/clear` | owner | clear the screen everywhere |
+| POST | `/captions/session/{id}/say` | owner | show a typed caption |
+| GET | `/captions/session/{id}/audience` | owner | how many students are reading, and how many can't follow |
+| POST | `/captions/terms` | lecturer | PowerPoint or PDF → list of technical terms; the file is not kept |
+| DELETE | `/captions/session/{id}` | owner | end the session for everyone and delete its text |
+| POST | `/captions/session/{id}/desktop-overlay` | owner, same computer | open the caption window |
 | DELETE | `/captions/desktop-overlay` | lecturer, same computer | close it |
 | GET | `/captions/current` | same computer | the session the remote caption window shows (newest with a microphone on, else newest) |
 | GET | `/captions/overlay.py` | same computer | the caption window's code, run on the lecturer's laptop without saving it |
@@ -116,17 +121,17 @@ Pages: `GET /` (console), `GET /watch` (phones), `GET /j/{code}` (QR target → 
 
 | Direction | Message |
 |---|---|
-| → | `{"type":"auth","secret":"…"}` first, only when a password is set |
+| → | `{"type":"auth","key":"…","secret":"…"}` always first; `secret` only when a password is set |
 | ← | `{"type":"ready"}` |
 | → | `{"type":"start"}` → ← `{"type":"started","mic":1}` or `{"type":"start_failed","message":…}` |
 | → | binary: 16 kHz mono 16-bit little-endian PCM, ≤ 64 KB per frame |
-| → | `{"type":"ping"}` every 4 s → ← `{"type":"pong","stats":{…}}` (sentences, average delay, backlog) |
+| → | `{"type":"ping"}` every 4 s → ← `{"type":"pong","stats":{…}}` (sentences, average delay, backlog, microphone problem) |
 | → | `{"type":"stop"}` → ← `{"type":"stopped","mic":1}` after the last sentence is finished |
 
-Close codes: `4401` wrong password · `4404` unknown session · `4409` microphone already streaming · `4422` no such
+Close codes: `4401` wrong password · `4403` wrong session key · `4404` unknown session · `4409` microphone already streaming · `4422` no such
 microphone · `1009` frame too large.
 
-**Caption socket** `WS /captions/ws/listen/{id}?words=N` (phones use `words=100`)
+**Caption socket** `WS /captions/ws/listen/{id}?words=N` (phones use `words=100`). Phones send `cant_follow` or `following` as text.
 
 | Event | Fields | Meaning |
 |---|---|---|
@@ -160,7 +165,7 @@ after 12 h (`manager.py`); up to 8 CPU threads for inference (`models.py`).
 | I want to … | Do this |
 |---|---|
 | add a speech model | add an engine class with `transcribe(audio, language) → str` in `app/stt/engines/`; add an entry to `LOCAL_MODELS` and a factory to `FACTORIES` in `app/stt/models.py`; add the name to `LocalModel` in `app/stt/types.py` |
-| make captions faster / wait longer for pauses | `end_ms` in `Segmenter` (`segmenter.py`); preview timing via `partial_interval` / `partial_min_s` in `ChunkedRecognizer` |
+| make captions faster / wait longer for pauses | `end_ms` in `Segmenter` (`segmenter.py`); preview timing via `partial_interval` / `partial_min_s`, sentence end via `complete_pause_s` in `ChunkedRecognizer`; then run `scripts/benchmark.py` |
 | filter another invented phrase | add it to `_HALLUCINATIONS` in `recognizers.py` |
 | add an endpoint | `app/api.py`; protect it with `Depends(require_lecturer)` or use `owned_session` |
 | add a setting | a field in `Settings` (`app/config.py`) and a line in `.env.example` |
@@ -193,5 +198,6 @@ Check afterwards: `curl localhost:8080/api/health` answers `ok`, and the console
 | Whisper is slow although there is a GPU | the GPU self-test failed and it fell back to CPU; the log says why; install `nvidia-cublas-cu12` and `nvidia-cudnn-cu12` (in `requirements.txt`) and update the NVIDIA driver |
 | captions lag behind | the console shows the delay and a warning; choose Parakeet or use a GPU |
 | "Lecturer password required" | `LECTURER_SECRET` is set; the console asks for it once per browser tab |
+| "CUDA failed" in the log | the graphics driver crashed; Whisper is restarted by itself and continues on the CPU if the GPU does not come back. If it happens often, update the NVIDIA driver |
 | microphone not available | the page must be opened via `localhost` or HTTPS; the browser must allow the microphone |
 | port 8080 already in use | another instance is running; stop it or set `PORT` |

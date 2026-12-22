@@ -1,10 +1,10 @@
 # Testing
 
-We test CampusCaption in three ways.
+We test CampusCaption in four ways.
 
 ## 1. Automatic tests (every change)
 
-Running `pytest` starts 31 tests that finish in about 15 seconds. They use a **pretend speech model** that produces
+Running `pytest` starts 56 tests that finish in about 20 seconds. They use a **pretend speech model** that produces
 predictable text, so they are fast, need no graphics card and never download anything. They talk to the real server
 the same way a browser does, and check for example that:
 
@@ -14,7 +14,12 @@ the same way a browser does, and check for example that:
 - two microphones get their own speaker labels, and a sentence picked up by both is shown only once;
 - *Clear screen* also removes the sentence that was being spoken at that moment;
 - the text does not jump around while a sentence is still being spoken;
-- a slow computer does not fall further and further behind.
+- a slow computer does not fall further and further behind;
+- with many lecturers, finished sentences are recognised before previews;
+- one lecturer cannot stop, change or listen in on the microphone of another lecturer's session;
+- when the speech model's process dies in the middle of a sentence, the sentence still arrives;
+- terms from slides are corrected, but similar ordinary words are left alone;
+- the pages load nothing from other servers.
 
 ### The privacy test
 
@@ -40,9 +45,18 @@ words and measures the speed, and prints which model is best on this computer. A
 CC_BENCH_WAV=lecture.wav CC_BENCH_TEXT="what is said in the recording" CC_BENCH_LANG=de pytest tests/test_model_quality.py -s
 ```
 
-The full research with real recordings is on [[Model research|Model-Research]].
+## 3. Benchmark with real talks (when changing the speech pipeline)
 
-## 3. Checks by hand (before a release)
+The short recording above is clean and easy. The benchmark plays real German talks in real time through the whole
+pipeline, in three simulated rooms and with several lecturers at once, and measures what a reader notices:
+
+```bash
+python scripts/benchmark_data.py                                  # once: downloads the talks
+python scripts/benchmark.py --model whisper-turbo --room hall --lecturers 9
+python scripts/benchmark.py --model whisper-turbo --app ../older-version   # compare with an older version
+```
+
+## 4. Checks by hand (before a release)
 
 - Open the lecturer page and the phone page in a real browser, start captions, share the QR code, try the reading
   settings, and make sure there are no errors.

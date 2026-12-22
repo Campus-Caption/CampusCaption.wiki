@@ -27,8 +27,9 @@ nothing extra has to be installed.
 - **Readable on any slide.** The white text has a black outline, like TV subtitles, so it can be read on white and
   on dark slides.
 - **Always on top, no frame.** It stays above PowerPoint, even in full-screen mode.
-- **Easy to adjust.** Move the mouse over it to change the text size, the number of lines or the colours, or to
+- **Easy to adjust.** Move the mouse over it to change the text size or the background, or to
   close it. Drag it anywhere on the screen.
+- **Three lines, always.** More would cover the slide, fewer would cut long sentences.
 
 ## Two ways to start it
 
@@ -45,8 +46,9 @@ The GPU server cannot open a window on the lecturer's laptop. So the laptop is s
 window's code from the server through the SSH tunnel and runs it straight away, so **no file is downloaded or saved**.
 The first time, the browser asks whether it may open Python; ticking *Always allow* makes it one click from then on.
 
-The window always shows **whichever session is running**. When the lecturer ends a session and starts a new one, it
-switches by itself. A second click does not open a second window.
+On a shared server every lecturer gets **their own captions**: the link carries the id of the session it was opened
+from. When that session ends, the window closes. Laptops that were set up before this change need the setup script once
+more.
 
 For safety, the link only ever loads code from the laptop itself (`localhost`, i.e. the SSH tunnel), and only runs it
 if it really is the CampusCaption caption window, so no website can use the link to run anything else.

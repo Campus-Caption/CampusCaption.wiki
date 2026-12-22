@@ -1,6 +1,6 @@
 # Codebase structure
 
-The whole project is about 5,000 lines in 35 files. It is organised in **four layers**, from what the user sees down
+The whole project is about 6,500 lines in 39 files. It is organised in **four layers**, from what the user sees down
 to the speech models, plus the tests next to them.
 
 ## The four layers
@@ -10,9 +10,9 @@ to the speech models, plus the tests next to them.
 flowchart TB
     L1["<b>Layer 1 · frontend/</b>: runs in the browser<br/>index.html (lecturer console) · watch.html (student phones)<br/>static/js/app.js (logic of both pages) · static/js/pcm-worklet.js (microphone audio) · static/css/"]
     L2["<b>Layer 2 · app/</b>: web server (Python, FastAPI)<br/>main.py (starts the app, serves pages) · api.py (all endpoints)<br/>config.py (settings from .env) · desktop_overlay.py (caption window)"]
-    L3["<b>Layer 3 · app/stt/</b>: speech-to-text core<br/>manager.py (sessions) · recognizers.py, segmenter.py, vad.py (speech pipeline)<br/>models.py (model loading) · types.py (shared settings)"]
-    L4["<b>Layer 4 · app/stt/engines/</b>: one file per speech model<br/>parakeet.py · nemotron.py · whisper.py · voxtral.py"]
-    T["<b>tests/</b><br/>test_app.py · test_pipeline.py<br/>test_model_quality.py"]
+    L3["<b>Layer 3 · app/stt/</b>: speech-to-text core<br/>manager.py (sessions) · recognizers.py, segmenter.py, vad.py (speech pipeline)<br/>models.py, scheduler.py (loading and sharing the models) · terms.py (words from slides)<br/>audio_level.py (sound level) · types.py (shared settings)"]
+    L4["<b>Layer 4 · app/stt/engines/</b>: one file per speech model<br/>parakeet.py · nemotron.py · whisper.py · voxtral.py · worker.py (runs Whisper in its own process)"]
+    T["<b>tests/</b><br/>test_app.py · test_pipeline.py · test_smart_captions.py<br/>test_model_quality.py"]
     L1 -- "HTTP + WebSockets" --> L2
     L2 -- "Python calls" --> L3
     L3 -- "transcribe(audio) → text" --> L4
@@ -38,49 +38,60 @@ Line counts in brackets.
 CampusCaption/
 ├── main.py                      (32)   start here: downloads the default model, then runs the server
 ├── run.bat                      (12)   Windows one-click start
-├── requirements.txt             (28)   Python packages
-├── .env.example                 (17)   settings template, copied to .env
+├── requirements.txt             (29)   Python packages
+├── .env.example                 (19)   settings template, copied to .env
 ├── pytest.ini                    (6)   test settings
-├── README.md                   (170)   project front page
+├── README.md                   (206)   project front page
 │
 ├── frontend/                           LAYER 1 · runs in the browser
-│   ├── index.html              (138)   lecturer console page
-│   ├── watch.html               (89)   student phone page
+│   ├── index.html              (142)   lecturer console page
+│   ├── watch.html               (90)   student phone page
 │   └── static/
-│       ├── js/app.js           (781)   CaptionFeed (shared) + consolePage() + watchPage()
-│       ├── js/pcm-worklet.js    (38)   turns the microphone into 16 kHz audio blocks
-│       ├── css/console.css     (239)   console look
-│       ├── css/watch.css       (151)   phone look, reading themes, text sizes
+│       ├── js/app.js           (905)   CaptionFeed (shared) + consolePage() + watchPage()
+│       ├── js/pcm-worklet.js    (81)   turns the microphone into 16 kHz audio blocks
+│       ├── css/console.css     (256)   console look
+│       ├── css/watch.css       (173)   phone look, reading themes, text sizes
+│       ├── fonts/                      the caption font, served by us
 │       └── img/                        logo, favicon, icons
 │
 ├── app/                                LAYER 2 · web server
 │   ├── main.py                  (65)   creates the FastAPI app, serves the pages, QR redirect
-│   ├── api.py                  (334)   every REST + WebSocket endpoint, lecturer password
-│   ├── config.py                (66)   settings from .env, network address detection
-│   ├── desktop_overlay.py      (712)   transparent caption window (tkinter) + its manager
+│   ├── api.py                  (384)   every REST + WebSocket endpoint, lecturer password
+│   ├── config.py                (69)   settings from .env, network address detection
+│   ├── desktop_overlay.py      (760)   transparent caption window (tkinter) + its manager
 │   │
 │   └── stt/                            LAYER 3 · speech-to-text core
-│       ├── manager.py          (468)   SessionManager, CaptionSession, Channel, Subscriber
-│       ├── recognizers.py      (217)   ChunkedRecognizer, LocalAgreement, clean()
-│       ├── segmenter.py        (160)   finds where sentences start and end
+│       ├── manager.py          (495)   SessionManager, CaptionSession, Channel, Subscriber
+│       ├── recognizers.py      (312)   ChunkedRecognizer, LocalAgreement, clean()
+│       ├── segmenter.py        (179)   finds where sentences start and end
 │       ├── vad.py               (49)   voice detector (Silero)
-│       ├── models.py           (209)   model list, loading, inference thread
-│       ├── types.py             (31)   SessionSettings, audio constants
+│       ├── models.py           (215)   model list and loading
+│       ├── scheduler.py         (78)   queue for all lectures: finished sentences first
+│       ├── terms.py            (153)   technical terms from slides, corrects near misses
+│       ├── audio_level.py       (63)   raises quiet speech, notices microphone problems
+│       ├── types.py             (43)   SessionSettings, audio constants
 │       ├── assets/                     silero_vad_v6.onnx (bundled voice detector) + licence
 │       │
 │       └── engines/                    LAYER 4 · one adapter per model
 │           ├── parakeet.py     (104)   Parakeet v3 + model download/unpack
 │           ├── nemotron.py      (52)   Nemotron 3.5 Streaming
-│           ├── whisper.py      (131)   Whisper (GPU self-test, CPU fallback)
+│           ├── whisper.py      (160)   Whisper (GPU self-test, CPU fallback)
+│           ├── worker.py       (123)   runs Whisper in its own process, restarts it after a crash
 │           └── voxtral.py       (60)   Voxtral Mini 4B (NVIDIA GPU)
 │
 ├── tests/                              TESTS
 │   ├── conftest.py              (38)   test settings, fake model for every engine
 │   ├── fakes.py                 (37)   fake model, synthetic audio
-│   ├── test_app.py             (378)   end-to-end: API, password, phones, mics, privacy, overlay
+│   ├── test_app.py             (383)   end-to-end: API, password, phones, mics, privacy, overlay
 │   ├── test_pipeline.py        (123)   segmenter, agreement, clean-up, recognizer, voice detector
+│   ├── test_smart_captions.py (292)   sentence ends, queue, crash recovery, terms, session keys
 │   ├── test_model_quality.py   (122)   compares the real models (accuracy, speed)
 │   └── data/speech_en.wav              test recording
+│
+├── scripts/                            MEASURING
+│   ├── benchmark_data.py    (75)   downloads real German talks
+│   ├── benchmark.py        (237)   delay and accuracy in simulated rooms, one or many lecturers
+│   └── many_lecturers.py    (93)   many lecturers and students on one running server
 │
 └── docs/images/                        screenshots for the README
 ```
@@ -100,6 +111,9 @@ flowchart LR
     manager --> models["stt/models.py"]
     recognizers --> segmenter["stt/segmenter.py"]
     recognizers --> vad["stt/vad.py"]
+    models --> scheduler["stt/scheduler.py"]
+    recognizers --> level["stt/audio_level.py"]
+    manager --> terms["stt/terms.py"]
     models -. "loads on demand" .-> engines["stt/engines/*"]
     config["app/config.py"]
     main --> config
@@ -126,7 +140,10 @@ Two details that matter:
 | `ChunkedRecognizer` | `stt/recognizers.py` | microphone | audio → partial and final caption events |
 | `Segmenter` | `stt/segmenter.py` | microphone | sentence start / end from speech probabilities |
 | `SileroVad` | `stt/vad.py` | microphone | speech probability per 32 ms |
-| `LocalModels` | `stt/models.py` | server | loads each model once, runs inference |
+| `LocalModels` | `stt/models.py` | server | loads each model once |
+| `InferenceScheduler` | `stt/scheduler.py` | server | decides which lecture's audio is recognised next |
+| `WorkerEngine` | `stt/engines/worker.py` | loaded Whisper model | runs the model in its own process, restarts it after a crash |
+| `TermFixer` | `stt/terms.py` | lecture | corrects near misses of the slide terms |
 | `ParakeetEngine`, `WhisperEngine`, … | `stt/engines/` | loaded model | `transcribe(audio, language) → text` |
 | `DesktopOverlayManager` | `desktop_overlay.py` | server | starts and feeds the caption window |
 | `DesktopOverlayApp` | `desktop_overlay.py` | window | draws the transparent caption bar |

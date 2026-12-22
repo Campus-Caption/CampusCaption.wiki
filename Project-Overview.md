@@ -43,13 +43,14 @@ room, while keeping the **audio private** and running on **hardware the universi
 
 ## What was built
 
-- A lecturer console in the browser: microphones, model and language choice, start/stop, live captions, share
+- A lecturer console in the browser: microphones or the computer's own sound, model and language choice, terms from
+  slides, start/stop, live captions, share
   dialog with QR code, end session.
-- A phone view for students: join by code, live captions, text size and colour themes, scroll back, jump to live.
+- A phone view for students: join by code, live captions, text size and colour themes, an anonymous *Can't follow* button.
 - A desktop caption overlay over any application, also usable when the server runs on another machine.
 - A speech pipeline with voice detection, sentence segmentation, stable live previews and clean-up.
 - Support for four local model families (Parakeet, Nemotron, Whisper, Voxtral) with automatic download.
-- A test suite (31 tests) including a privacy test, and a model comparison test.
+- A test suite (56 tests) including a privacy test, a model comparison test and a benchmark with real talks.
 - A deployment on the university GPU server.
 - A model study on real lecture recordings ([[Model research\|Model-Research]]).
 
@@ -58,6 +59,8 @@ room, while keeping the **audio private** and running on **hardware the universi
 - Accuracy drops with a muffled voice, strong background noise and English terms inside German sentences (about
   13–15 % wrong words with the recommended models on our recordings).
 - Speakers are told apart only by microphone (two at most), and captions are not translated.
+- Browsers only allow the microphone on `localhost` or over HTTPS. On the GPU server the lecturer therefore needs the
+  SSH tunnel.
 - Sessions live in memory: restarting the server ends running sessions.
 - The transparent overlay is Windows-only; other systems show a semi-transparent bar.
 - Phones must be able to reach the server's address on the local network.

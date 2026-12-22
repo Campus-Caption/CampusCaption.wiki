@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Project overview|Project-Overview]]
+- [[Challenges and what we solved|Challenges]]
 - [[How it works|How-It-Works]]
 - [[Codebase structure|Codebase-Structure]]
 - [[Desktop overlay|Desktop-Overlay]]
