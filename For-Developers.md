@@ -11,7 +11,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env             # optional settings (macOS/Linux: cp)
 python main.py                     # downloads the default model once, then serves http://127.0.0.1:8080/
-pytest                             # 29 tests, ~15 s, no model download
+pytest                             # 31 tests, ~15 s, no model download
 ```
 
 Python 3.10 or newer. On Windows `run.bat` does all of this in one double-click. Voxtral needs three extra packages
@@ -86,7 +86,7 @@ flowchart TB
 |---|---|
 | `CaptionFeed.connect()` | opens the caption WebSocket, reconnects with back-off (0.5 → 8 s), polls `GET /session/{id}` every 1.5 s while disconnected |
 | `CaptionFeed.Renderer` | keeps one `<p>` per sentence, draws committed and tentative words, speaker tags, trims to a word limit (phones: 500 words), follows the newest line unless the reader scrolled up |
-| `consolePage()` | settings (saved in `localStorage`), password prompt (kept in `sessionStorage`), microphones and level meters, ingest sockets, status and clock, share dialog, desktop overlay button, transcript download, end session |
+| `consolePage()` | settings (saved in `localStorage`), password prompt (kept in `sessionStorage`), microphones and level meters, ingest sockets, status and clock, share dialog, desktop overlay button, end session |
 | `watchPage()` | join form, reading settings (size, theme), badge, "jump to live", screen wake lock |
 | `pcm-worklet.js` | must be a separate file: browsers load AudioWorklets as their own module |
 
@@ -104,7 +104,6 @@ All paths start with `/api`. **Lecturer** = needs the `X-Lecturer-Secret` header
 | GET | `/captions/session/{id}/qr.svg` | public | QR code of the join link |
 | PATCH | `/captions/session/{id}/settings` | lecturer | change model, language or speaker labels while running |
 | POST | `/captions/session/{id}/clear` | lecturer | clear the screen everywhere |
-| GET | `/captions/session/{id}/transcript` | lecturer | plain-text transcript |
 | DELETE | `/captions/session/{id}` | lecturer | end the session for everyone and delete its text |
 | POST | `/captions/session/{id}/desktop-overlay` | lecturer, same computer | open the caption window |
 | DELETE | `/captions/desktop-overlay` | lecturer, same computer | close it |

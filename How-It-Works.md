@@ -38,7 +38,7 @@ flowchart LR
 
 | Component | File | Responsibility |
 |---|---|---|
-| Console page | `frontend/index.html`, `static/js/app.js` | lecturer controls: microphones, model, language, start/stop, share, transcript, end |
+| Console page | `frontend/index.html`, `static/js/app.js` | lecturer controls: microphones, model, language, start/stop, share, end |
 | Audio capture | `static/js/pcm-worklet.js` | runs on the browser's audio thread; converts the microphone to 16 kHz 16-bit mono and sends a block every 100 ms |
 | Phone page | `frontend/watch.html`, `static/js/app.js` | join by room code, show captions, reading settings, scroll back |
 | Web API | `app/api.py` | all HTTP and WebSocket endpoints, input validation, lecturer password check |

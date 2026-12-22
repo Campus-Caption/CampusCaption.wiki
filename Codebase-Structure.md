@@ -44,10 +44,10 @@ CampusCaption/
 ├── README.md                   (170)   project front page
 │
 ├── frontend/                           LAYER 1 · runs in the browser
-│   ├── index.html              (139)   lecturer console page
+│   ├── index.html              (138)   lecturer console page
 │   ├── watch.html               (89)   student phone page
 │   └── static/
-│       ├── js/app.js           (802)   CaptionFeed (shared) + consolePage() + watchPage()
+│       ├── js/app.js           (781)   CaptionFeed (shared) + consolePage() + watchPage()
 │       ├── js/pcm-worklet.js    (38)   turns the microphone into 16 kHz audio blocks
 │       ├── css/console.css     (239)   console look
 │       ├── css/watch.css       (151)   phone look, reading themes, text sizes
@@ -55,12 +55,12 @@ CampusCaption/
 │
 ├── app/                                LAYER 2 · web server
 │   ├── main.py                  (65)   creates the FastAPI app, serves the pages, QR redirect
-│   ├── api.py                  (333)   every REST + WebSocket endpoint, lecturer password
+│   ├── api.py                  (334)   every REST + WebSocket endpoint, lecturer password
 │   ├── config.py                (66)   settings from .env, network address detection
 │   ├── desktop_overlay.py      (712)   transparent caption window (tkinter) + its manager
 │   │
 │   └── stt/                            LAYER 3 · speech-to-text core
-│       ├── manager.py          (473)   SessionManager, CaptionSession, Channel, Subscriber
+│       ├── manager.py          (468)   SessionManager, CaptionSession, Channel, Subscriber
 │       ├── recognizers.py      (217)   ChunkedRecognizer, LocalAgreement, clean()
 │       ├── segmenter.py        (160)   finds where sentences start and end
 │       ├── vad.py               (49)   voice detector (Silero)
@@ -77,7 +77,7 @@ CampusCaption/
 ├── tests/                              TESTS
 │   ├── conftest.py              (38)   test settings, fake model for every engine
 │   ├── fakes.py                 (37)   fake model, synthetic audio
-│   ├── test_app.py             (336)   end-to-end: API, password, phones, mics, privacy, overlay
+│   ├── test_app.py             (378)   end-to-end: API, password, phones, mics, privacy, overlay
 │   ├── test_pipeline.py        (123)   segmenter, agreement, clean-up, recognizer, voice detector
 │   ├── test_model_quality.py   (122)   compares the real models (accuracy, speed)
 │   └── data/speech_en.wav              test recording

@@ -4,7 +4,7 @@ We test CampusCaption in three ways.
 
 ## 1. Automatic tests (every change)
 
-Running `pytest` starts 29 tests that finish in about 15 seconds. They use a **pretend speech model** that produces
+Running `pytest` starts 31 tests that finish in about 15 seconds. They use a **pretend speech model** that produces
 predictable text, so they are fast, need no graphics card and never download anything. They talk to the real server
 the same way a browser does, and check for example that:
 

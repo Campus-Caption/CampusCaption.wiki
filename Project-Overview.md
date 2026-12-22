@@ -32,7 +32,7 @@ room, while keeping the **audio private** and running on **hardware the universi
 | Decision | Why | Trade-off |
 |---|---|---|
 | **Only local speech models**, no cloud service | lecture audio is personal data; it must not leave university hardware | needs a capable machine; cloud models can be more accurate |
-| **No audio stored, ever** | protects lecturers and students; no recordings can leak | a lecture cannot be re-transcribed later; only the text transcript can be downloaded |
+| **No audio stored, ever** | protects lecturers and students; no recordings can leak | a lecture cannot be re-transcribed later; and no transcript file is offered |
 | **No student accounts** | anonymous, zero friction, nothing to protect | no per-student features (e.g. personal notes) |
 | **Browser for capture and display** | works on every laptop and phone, nothing to install | browsers cannot draw transparent windows, hence the native overlay |
 | **Native tkinter overlay** | the only way to get transparent captions over any application without installing software | Windows-specific transparency |
@@ -43,13 +43,13 @@ room, while keeping the **audio private** and running on **hardware the universi
 
 ## What was built
 
-- A lecturer console in the browser: microphones, model and language choice, start/stop, live transcript, share
-  dialog with QR code, transcript download, end session.
+- A lecturer console in the browser: microphones, model and language choice, start/stop, live captions, share
+  dialog with QR code, end session.
 - A phone view for students: join by code, live captions, text size and colour themes, scroll back, jump to live.
 - A desktop caption overlay over any application, also usable when the server runs on another machine.
 - A speech pipeline with voice detection, sentence segmentation, stable live previews and clean-up.
 - Support for four local model families (Parakeet, Nemotron, Whisper, Voxtral) with automatic download.
-- A test suite (29 tests) including a privacy test, and a model comparison test.
+- A test suite (31 tests) including a privacy test, and a model comparison test.
 - A deployment on the university GPU server.
 - A model study on real lecture recordings ([[Model research\|Model-Research]]).
 
